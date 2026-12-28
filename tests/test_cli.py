@@ -1,5 +1,6 @@
 """Black-box tests. Every invocation uses a disposable project and data directory."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 import json
 import os
 from pathlib import Path
@@ -81,7 +82,7 @@ class CliTest(unittest.TestCase):
 
     def test_expired_check(self):
         self.passing()
-        with sqlite3.connect(next(self.home.rglob("*.db"))) as db:
+        with closing(sqlite3.connect(next(self.home.rglob("*.db")))) as db, db:
             db.execute("UPDATE checks SET checked=checked-86401")
         self.cli("save", "csv", "trial", data=NOTE, rc=2)
         self.passing()
@@ -147,7 +148,7 @@ class CliTest(unittest.TestCase):
         self.cli("forget", "csv", rc=2)
         self.cli("forget", "csv", "--yes")
         self.assertEqual(self.cli("history", "csv"), [])
-        with sqlite3.connect(next(self.home.rglob("*.db"))) as db:
+        with closing(sqlite3.connect(next(self.home.rglob("*.db")))) as db, db:
             self.assertEqual(db.execute("SELECT count(*) FROM checks").fetchone()[0], 0)
             self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
 
