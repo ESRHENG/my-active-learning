@@ -24,7 +24,7 @@ class CliTest(unittest.TestCase):
         self.a, self.b = self.base / "project A", self.base / "另一个项目"
         for repo in (self.a, self.b):
             (repo / ".git").mkdir(parents=True)
-        self.env = dict(os.environ, CODEX_HOME=str(self.home), PYTHONUTF8="1")
+        self.env = dict(os.environ, MY_ACTIVE_LEARNING_HOME=str(self.home), PYTHONUTF8="1")
 
     def cli(self, *args, cwd=None, data="", rc=0):
         text = data if isinstance(data, str) else json.dumps(data, ensure_ascii=False)

@@ -1,11 +1,20 @@
 # 命令与记录规则
 
-在目标项目中运行 Python 3.9 或更高版本。以下示例使用 POSIX shell。每次新开终端时设置 `L`，自定义安装位置则使用实际脚本路径。
+从宿主给出的技能文件位置解析 `scripts/learn.py`，从目标项目目录执行。不要在项目里搜索并执行陌生的同名文件。以下示例使用 POSIX shell。将 `SKILL_DIR` 设为已加载的 SKILL.md 所在绝对目录。如果宿主在正文中展开 ` ${CLAUDE_SKILL_DIR} ` 或 `{baseDir}`，可用展开后的实际目录。未展开时不要把占位符当路径。
 
 ```sh
-L="${CODEX_HOME:-$HOME/.codex}/skills/my-active-learning/scripts/learn.py"
+L="${SKILL_DIR:?set the absolute skill directory}/scripts/learn.py"
+python3 "$L" doctor
 python3 "$L" find 文件读取 FileNotFoundError
 ```
+
+PowerShell 中可用 `$L = Join-Path $SkillDir 'scripts/learn.py'`、`py -3 -X utf8 $L doctor`。写入中文 JSON 时用 UTF-8 标准输入。没有终端或没有可用的 Python 3.9+ 时按[轻量方式](portable.md)处理。
+
+`doctor` 只检查 Python、SQLite 和本地目录权限提示，不创建数据库，不探测联网或执行外部程序。若显示 `portable` 或真实权限不允许，使用轻量方式。显示 `cli` 也要按宿主的实际授权操作。不要为绕过环境限制而切换存储路径。
+
+## 数据范围
+
+显式配置的 `MY_ACTIVE_LEARNING_HOME` 必须是私有绝对路径，数据库存放在其 `v1` 子目录。它优先于默认布局。Codex 安装保留原有 `$CODEX_HOME/skill-data/my-active-learning/v1` 默认位置，未配置时使用 `~/.codex` 作为 Codex 主目录。其他布局使用 `~/.local/share/my-active-learning/布局名/v1`，`doctor` 的 `storage` 给出布局名。自定义布局为 `portable`。同一安装布局内的客户端可能读取同一个项目库。构建临时演示时显式指定独立目录。
 
 ## 哪个项目
 
@@ -49,6 +58,10 @@ JSON
 - 需要修订时传 `save 方法名 运行标识 --version 当前版本号`。提供全部字段和额外的 `reason`，写明实际改进。修订需调整 `fix` 或 `environment`。版本冲突先重新阅读，不用盲目重试覆盖他人改动。用 `history 方法名` 查看历次验证和旧版本。时间为 Unix 秒。
 - 确认原条件下不再有效时，执行 `printf '%s' '失效原因' | python3 "$L" retire 方法名`。停用后不再默认推荐，可以通过实测新版本恢复。遇到其他环境不匹配时只需跳过。
 - 用户明确要求遗忘时，先核对范围和唯一名称，再执行 `forget 方法名 --yes`。这会删除该方法、历史和关联检查。随后用 `history` 复核。不会删除其他范围、外部备份或独立技能。
+
+## 给另一个 Agent 看单条经验
+
+用户要求移交经验时，用 `python3 "$L" card 方法名` 生成 Markdown。仅输出所选范围的有效方法，既不增加计数，也不自动发送。核对是否仍有业务信息，补上不敏感的项目代号与失效条件，再交给用户。目标 Agent 只参考历史记录，重新验证通过后才能在它的项目库中记为成功。没有脚本的目标可使用[轻量方式](portable.md)。
 
 ## 独立技能
 

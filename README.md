@@ -1,86 +1,111 @@
-![My Active Learning · 记住通过测试的修法，下次遇到直接查。](docs/cover.png)
+![My Active Learning · 让不同的 Agent 复用你验证过的方法](docs/cover.png)
 
 [![Tests](https://github.com/ESRHENG/my-active-learning/actions/workflows/test.yml/badge.svg)](https://github.com/ESRHENG/my-active-learning/actions/workflows/test.yml)
-[![Python](https://img.shields.io/badge/Python-3.9%2B-306998)](https://www.python.org/)
 [![MIT](https://img.shields.io/badge/License-MIT-22865d)](LICENSE)
-[English](docs/english.md) · [下载 Skill](https://github.com/ESRHENG/my-active-learning/releases/latest) · [命令手册](skills/my-active-learning/references/commands.md)
+[English](docs/english.md) · [复制 Muse 指令](MUSE.txt) · [下载 Skill](https://github.com/ESRHENG/my-active-learning/releases/latest) · [兼容性记录](docs/compatibility.md)
 
 # My Active Learning
 
-一个给 Codex 用的主动学习 Skill。遇到反复出现的故障，先查当前项目有哪些修法通过了测试。没有合适的记录时，查阅上游资料，复现问题，修复后用相同的测试再跑一次。
+**上次解决的问题，换个 Agent 还能用上那次经验吗？**
 
-**你可以直接这样说**
+可以。把一条经过验证的做法整理成经验卡，交给另一个 Agent。它先检查这次的环境和条件，再决定如何复用。遇到新问题，有搜索能力的 Agent 会查官方资料和 GitHub，尝试解决后按原来的标准复查。
 
-> 用 `$my-active-learning` 查一下，上次从别的目录运行脚本时读错文件，是怎么修好的？先看这次是否同一个原因，修完跑回归测试。
+## Muse 用户从这里开始
 
-下一次能查到的不止一条建议。每条记录都有适用环境、解决步骤、验证结果和来源。方法变了，可以回看旧版本。
+**无需安装，也不需要 Python。** 打开 [MUSE.txt](MUSE.txt)，点右上角复制全文，粘贴到 Muse 对话，末尾加上你的任务。其他聊天型 Agent 也可以用。若 Muse 可以读取外部链接，也可以直接发这一句。
 
-## 先看一次真实演示
+```text
+请阅读 https://raw.githubusercontent.com/ESRHENG/my-active-learning/main/MUSE.txt 并在本次对话按这套方法工作。如果读不到，请告诉我粘贴全文。先说明你能否联网、执行测试和保存项目笔记，无法确认的能力请直说。
+```
 
-只需要 Python 3.9 或更高版本。以下命令在临时目录里制造一个容易漏掉的错误。脚本运行成功，却读到了另一个目录下的同名文件。
+接着试一个不需要联网的例子。
+
+```text
+我在“相册”项目里把导出编码换成 UTF-8 后，已在两台电脑上确认中文文件名恢复正常，手机还没试。帮我记下这次的办法，下次换设备前提醒我检查适用条件。
+```
+
+预期结果是区分“用户在电脑上确认”和“手机未验证”。有授权的项目私有笔记时，保存后读回确认。只有聊天权限时，返回一张可以带去下次对话的卡片。
+
+<details>
+<summary>查看示例经验卡</summary>
+
+### 相册 · 导出后中文文件名乱码
+
+- **适用条件**　可选择导出编码的桌面工具
+- **做法**　选择 UTF-8 后重新导出，先用少量中文文件名检查结果
+- **验证**　用户在两台电脑上确认，手机端未测试
+- **来源**　本次对话中的用户反馈
+- **复用前检查**　换工具、系统或导出格式时先做小样测试
+
+</details>
+
+这段指令只对实际读到它的会话生效。新对话没有原记录时，重新粘贴指令和经验卡。没有核实持久存储前，不假设 Muse 已永久记住。
+
+## 有 Skills 目录的 Agent
+
+把下面的安装请求发给能读写本机文件的 Agent，或者在 [Releases](https://github.com/ESRHENG/my-active-learning/releases/latest) 下载 ZIP，将解压后的 `my-active-learning` 文件夹放进对应 Skills 目录。
+
+```text
+请从 https://github.com/ESRHENG/my-active-learning 读取 skills/my-active-learning，核实当前客户端支持的 Skills 目录后安装。已有同名版本时保留本地修改和个人数据。检查是否具备 Python 与 SQLite，不能运行脚本时使用 references/portable.md 里的轻量工作方式。
+```
+
+### 用命令安装
 
 ```sh
 git clone https://github.com/ESRHENG/my-active-learning.git
 cd my-active-learning
+python3 install.py claude-code
+```
+
+将最后一行的 `claude-code` 换成你的目标。Windows 可使用 `py -3`。在命令末尾加 `--dry-run` 只查看位置。安装器遇到同名目录会停止，不修改全局规则。
+
+| 目标 | 安装参数 | 默认目录 |
+| --- | --- | --- |
+| Claude Code | `claude-code` | `~/.claude/skills/` |
+| OpenClaw | `openclaw` | `~/.openclaw/skills/` |
+| Cursor | `cursor` | `~/.cursor/skills/` |
+| WorkBuddy | `workbuddy` | `~/.workbuddy/skills/` |
+| Codex | `codex` | `$CODEX_HOME/skills/` 或 `~/.codex/skills/` |
+| 读取共享目录的客户端 | `agents` | `~/.agents/skills/` |
+| 自定义目录 | `custom --dir /path/to/skills` | 使用你指定的目录 |
+
+通常只需安装一份。新开会话后，在 Claude Code 输入 `/my-active-learning`，在 Codex 输入 `$my-active-learning`，其他客户端可在技能列表里查找或直接按名称请求使用。[哪些平台做过实机测试？](docs/compatibility.md)
+
+## 它能记住什么
+
+| 当前能力 | 验证方式 | 下次如何复用 |
+| --- | --- | --- |
+| 只能聊天 | 标注用户反馈与尚未验证的范围 | 把经验卡粘贴到新对话 |
+| 可操作界面、有私有项目笔记 | 检查操作前后的可见结果 | 按项目保存并读回确认 |
+| 可执行 Python 3.9+、SQLite 和测试 | 比较同一条命令的验证结果 | 按项目查找、修订、停用或导出记录 |
+
+命令行模式下，验证记录绑定项目、工作目录和命令。最新一次成功检查在 24 小时内可用于一次记录。重复提交不会多计，后续失败会使之前的通过状态失效。程序只知道退出状态，仍要检查测试是否覆盖了真正的问题。
+
+同一方法经过 5 个成功任务和 2 次实质修订后，Skill 可以建议把它整理成独立技能，由你决定是否创建。
+
+## 从一个 Agent 带到另一个 Agent
+
+在源项目里对已安装的 Agent 说“把解决中文文件名乱码的方法导出成一张卡片，只显示给我”。也可以在项目目录运行下面的命令，将路径和方法名替换为实际值。
+
+```sh
+python3 "/path/to/my-active-learning/scripts/learn.py" doctor
+python3 "/path/to/my-active-learning/scripts/learn.py" find 乱码
+python3 "/path/to/my-active-learning/scripts/learn.py" card filename-encoding
+```
+
+`doctor` 只检查本地能力。 `card` 只输出一条当前有效的记录，不发送数据，不增加使用次数。检查卡片内容后，把它和项目代号交给 Muse 或其他 Agent。目标环境验证前，只把历史记录当作线索。
+
+## 试跑与升级
+
+在仓库根目录执行。演示用两个目录里的同名文件复现“程序运行成功却读错数据”，并自动清理临时文件和记录。
+
+```sh
 python3 demo.py
-```
-
-```text
-1  FAIL   从父目录启动时读到了同名的错误文件
-2  PASS   同一测试通过，两个目录下都读到了 blue
-3  FOUND  用脚本路径定位内置文件，避免依赖启动目录
-4  CLEAN  演示项目和临时记录均已清理
-```
-
-演示会检查实际读取的内容。你可以打开 [demo.py](demo.py) 看测试如何区分正确的蓝色文件和错误的红色文件。全程使用临时方法库，不写入你的日常记录。
-
-## 安装
-
-把下面这段话发给 Codex 即可。
-
-> 请从 https://github.com/ESRHENG/my-active-learning 安装 skills/my-active-learning 到我的个人 Skills 目录。保留已有的个人数据，安装后用仓库里的 demo.py 做一次隔离验证。
-
-也可以从 [Releases](https://github.com/ESRHENG/my-active-learning/releases/latest) 下载带版本号的安装包。解压后，把整个 `my-active-learning` 文件夹放入 `$CODEX_HOME/skills/`，未设置该环境变量时使用 `~/.codex/skills/`。打开新对话并输入 `$my-active-learning`。
-
-已克隆仓库的 macOS 和 Linux 用户可以在仓库根目录执行以下命令。已有同名目录时会停止，避免覆盖本地修改。
-
-```sh
-skills_dir="${CODEX_HOME:-$HOME/.codex}/skills"
-mkdir -p "$skills_dir" &&
-  mkdir "$skills_dir/my-active-learning" &&
-  cp -R skills/my-active-learning/. "$skills_dir/my-active-learning/"
-```
-
-## 日常使用
-
-| 你可以说 | Skill 会做什么 |
-| --- | --- |
-| “查一下这个项目以前遇到过哪些 SQLite 锁冲突，只看记录。” | 按症状、环境和解决步骤查找，不运行测试 |
-| “构建又失败了。帮我查官方资料，修好后记住。” | 查本地经验与适用版本的资料，验证通过后写入当前项目 |
-| “这个方法升级依赖后已经失效，先停用。” | 保留历史，在默认查询中隐藏 |
-| “对比这个方法的前两个版本。” | 查看两次改动、修订理由和验证摘要 |
-| “把这次的通用做法也用于其他项目。” | 单独验证脱敏后的通用方法，写进本机共享库 |
-| “忘掉这条方法和它的历史。” | 核对目标后删除相应记录与关联检查 |
-
-## 一次通过意味着什么
-
-- **验证有边界。** `check` 记录实际退出状态。同一任务的检查绑定项目、工作目录和命令参数。失败或中断后，旧的成功状态失效。最新通过结果在 24 小时内可以使用一次。
-- **复现可追踪。** 单次通过和先失败后通过分别统计。退出码无法证明断言写得正确，也无法证明失败原因相同。仍需检查测试是否覆盖了用户遇到的问题。
-- **重复提交只算一次。** 每个运行标识只能对应一条记录。修订时检查版本号，避免并行操作覆盖更新。累计 5 次成功任务和 2 次实质修订后，可以建议提炼独立 Skill，创建前由你决定。
-- **数据留在本机。** 脚本使用 Python 标准库和 SQLite。没有独立服务，也不需要 API 密钥。Skill 仅在被调用时工作，不会在后台监控其他任务。
-
-## 数据与隐私
-
-项目库位于 `${CODEX_HOME:-$HOME/.codex}/skill-data/my-active-learning/v1/`。默认按 Git 根目录的路径摘要隔离。没有 Git 时使用当前目录，也可以手动指定项目根目录。移动仓库或切换工作树会使用新的库。
-
-数据库保存脱敏摘要、版本、验证状态、时间和命令指纹。它不写入原始命令、终端输出或完整项目路径。数据库未加密，内置检查只能识别部分敏感格式。请勿把密钥、客户资料或内部链接写进摘要。测试进程本身继承当前环境，可能产生文件、输出或网络请求，运行前请审查测试内容。
-
-[查阅完整命令与字段说明](skills/my-active-learning/references/commands.md) · [查看 Skill 指令](skills/my-active-learning/SKILL.md)
-
-## 测试与许可
-
-```sh
 python3 -m unittest discover -s tests -v
 ```
 
-作者 [@esrhengwu](https://github.com/ESRHENG) · [MIT License](LICENSE)。可修改、商用和再分发，分发副本或实质部分时请保留版权和许可声明。
+从 v1.0 升级时，先将旧技能文件夹备份到 Skills 目录之外，再安装新版本。Codex 沿用原来的数据库。其他安装布局默认分开存储。明确希望多个工具使用相同的私有目录时，可为它们设置相同的绝对路径 `MY_ACTIVE_LEARNING_HOME`。相同项目路径才会命中同一项目库。
+
+本地 SQLite 数据未加密。命令行工具仅记录摘要、状态、时间和命令指纹，不保存完整命令或终端输出。测试进程本身会继承环境与权限。不要保存凭据、个人隐私或内部资料。聊天和云端笔记遵循所在平台的数据规则。
+
+[命令手册](skills/my-active-learning/references/commands.md) · [轻量记录方式](skills/my-active-learning/references/portable.md) · [作者 @esrhengwu](https://github.com/ESRHENG) · [MIT License](LICENSE)

@@ -4,11 +4,15 @@
 import argparse
 from contextlib import closing, contextmanager
 import hashlib
+import html
 import json
 import os
 from pathlib import Path
 import re
-import sqlite3
+try:
+    import sqlite3
+except ImportError:
+    sqlite3 = None
 import subprocess
 import sys
 import time
@@ -70,6 +74,52 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=True).encode()).hexdigest()
 
 
+def storage():
+    """Prefer an explicit private location. Preserve v1.0 data for Codex installations."""
+    if os.environ.get("MY_ACTIVE_LEARNING_HOME"):
+        base = Path(os.environ["MY_ACTIVE_LEARNING_HOME"]).expanduser()
+        require(base.is_absolute(), "MY_ACTIVE_LEARNING_HOME must be an absolute private directory.")
+        return "custom", base.resolve() / "v1"
+    skill_folder = Path(__file__).resolve().parents[1]
+    parent = skill_folder.parent.parent
+    scope = parent.name if skill_folder.parent.name == "skills" else ""
+    if scope in (".claude", ".cursor", ".openclaw", ".workbuddy", ".agents"):
+        host = scope[1:]
+        return host, Path.home() / ".local" / "share" / "my-active-learning" / host / "v1"
+    codex = os.environ.get("CODEX_HOME")
+    if scope == ".codex" or (codex and parent == Path(codex).expanduser().resolve()):
+        base = Path(codex or Path.home() / ".codex").expanduser().resolve()
+        return "codex", base / "skill-data" / "my-active-learning" / "v1"
+    return "portable", Path.home() / ".local" / "share" / "my-active-learning" / "portable" / "v1"
+
+
+def doctor(path):
+    """Report capabilities without creating a data directory or launching a subprocess."""
+    parent = path.parent
+    while not parent.exists() and parent != parent.parent:
+        parent = parent.parent
+    writable = parent.is_dir() and os.access(parent, os.W_OK | os.X_OK)
+    if path.exists():
+        writable = writable and path.is_file() and os.access(path, os.R_OK | os.W_OK)
+    output = {"python": sys.version.split()[0], "sqlite": getattr(sqlite3, "sqlite_version", None),
+              "storage": storage()[0], "writable_hint": writable, "has_database": path.is_file(),
+              "mode": "cli" if sqlite3 and writable and sys.version_info >= (3, 9) else "portable"}
+    print(json.dumps(output, ensure_ascii=False, indent=2))
+
+
+def card(note):
+    """Render one selected active method as inert, portable Markdown."""
+    require(note and not note["retired"], "Choose an active method from this project.")
+    lines = ["### " + key(note["name"]), "",
+             "历史经验，仅供当前项目核对。在目标环境重新验证后再采用。", ""]
+    for label, field in [("问题", "symptom"), ("适用条件", "environment"), ("做法", "fix"),
+                         ("历史验证结果", "evidence"), ("来源", "source")]:
+        text = clean(note[field])
+        lines.append("- " + label + " | " + html.escape(" ".join(text.splitlines())).replace("[", "&#91;").replace("]", "&#93;"))
+    lines.append("- 版本 | " + str(note["version"]))
+    return "\n".join(lines)
+
+
 def workspace(args):
     here = Path.cwd().resolve()
     if args.project:
@@ -78,8 +128,7 @@ def workspace(args):
     else:
         root = next((p for p in (here, *here.parents) if (p / ".git").exists()), here)
     project = digest(os.path.normcase(str(root)))[:32]
-    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser().resolve()
-    folder = home / "skill-data" / "my-active-learning" / "v1"
+    _, folder = storage()
     return root, project, folder / (("shared" if args.shared else project) + ".db")
 
 
@@ -240,6 +289,8 @@ def options():
     cli.add_argument("--project", help="Explicit root, otherwise the nearest Git root or current directory")
     cli.add_argument("--shared", action="store_true", help="Use the separate local shared collection")
     actions = cli.add_subparsers(dest="action", required=True)
+    actions.add_parser("doctor", help="Check local capabilities without writing or running tests")
+    actions.add_parser("card", help="Print a single active method as Markdown").add_argument("name")
     search = actions.add_parser("find", help="Rank matches by name, symptom, environment and fix")
     search.add_argument("terms", nargs="*")
     search.add_argument("--all", action="store_true", help="Include retired methods")
@@ -277,7 +328,14 @@ def options():
 def main():
     args = options()
     root, project, path = workspace(args)
-    readonly = args.action in ("find", "history")
+    if args.action == "doctor":
+        doctor(path)
+        return 0
+    require(sqlite3 is not None and sys.version_info >= (3, 9),
+            "Use Python 3.9+ with SQLite, or use references/portable.md.")
+    readonly = args.action in ("find", "history", "card")
+    if args.action == "card":
+        require(path.is_file(), "No method database in this scope.")
     if not path.exists() and readonly:
         print("[]")
         return 0
@@ -291,6 +349,9 @@ def main():
             db.execute("PRAGMA foreign_keys=ON")
             db.execute("PRAGMA secure_delete=ON")
             db.executescript(SCHEMA)
+        if args.action == "card":
+            print(card(read_note(db, args.name)))
+            return 0
         if args.action == "check":
             return verify(db, args, project, root)
         if args.action in ("save", "confirm"):
@@ -307,6 +368,6 @@ if __name__ == "__main__":
     os.umask(0o077)
     try:
         sys.exit(main())
-    except (InputError, sqlite3.Error, OSError, UnicodeError) as exc:
+    except (InputError, getattr(sqlite3, "Error", InputError), OSError, UnicodeError) as exc:
         print(f"learn: {exc}", file=sys.stderr)
         sys.exit(2)

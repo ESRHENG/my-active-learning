@@ -34,7 +34,7 @@ def main():
         def run(*args, expect=0, data=None):
             p = subprocess.run(
                 [sys.executable, str(CLI), *args], cwd=project, capture_output=True,
-                env=dict(os.environ, CODEX_HOME=str(root / "home"), PYTHONUTF8="1"),
+                env=dict(os.environ, MY_ACTIVE_LEARNING_HOME=str(root / "home"), PYTHONUTF8="1"),
                 text=True, encoding="utf-8", input=json.dumps(data) if data else "",
             )
             if p.returncode != expect:

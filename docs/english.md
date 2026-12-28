@@ -1,32 +1,42 @@
 # My Active Learning
 
-[中文](../README.md) · [Download the skill](https://github.com/ESRHENG/my-active-learning/releases/latest) · [MIT](../LICENSE)
+[中文](../README.md) · [Chat instructions](chat-en.txt) · [Latest release](https://github.com/ESRHENG/my-active-learning/releases/latest) · [MIT](../LICENSE)
 
-A Codex skill for debugging recurring problems. It searches the current project's repair history, investigates gaps using relevant upstream sources, and keeps a local record after a regression check passes. Each method includes its environment, fix, evidence and source.
+Carry a verified fix from one agent to another. Search earlier project notes, investigate a missing step, check the result against the original goal, and keep a short account of what worked.
 
-## Try it without installing
+## Muse and chat-only agents
 
-Run these commands with Python 3.9 or newer. The demo creates two files with the same name in different directories. A script reads the wrong one and exits successfully. The regression check catches the wrong result, verifies the repair, retrieves the saved method and removes the disposable project and database.
+Copy the full [English prompt](chat-en.txt) or [Chinese prompt](../MUSE.txt) into the conversation and append your task. No installation is required. If the agent cannot access persistent, project-private storage, it should give you a Markdown note to paste into the next conversation. The prompt has been exercised in a chat-only simulation. Native Muse skill installation and persistent memory have not been verified.
+
+## Install a skill
+
+Copy [the skill folder](../skills/my-active-learning) to a supported skills directory, or run the following with Python 3.9 or newer.
 
 ```sh
 git clone https://github.com/ESRHENG/my-active-learning.git
 cd my-active-learning
+python3 install.py claude-code
+```
+
+Other targets are `codex`, `openclaw`, `cursor`, `workbuddy`, `agents` and `custom --dir /path/to/skills`. Add `--dry-run` to see the destination. Existing folders are never overwritten. If upgrading, move your old skill folder outside the discovery path first.
+
+Claude Code 2.1.138 discovered the command in an isolated local session. Directory and script tests cover the other supported layouts. Discovery and automatic activation depend on the actual client, version and sandbox. See [compatibility notes](compatibility.md).
+
+## Try a real regression
+
+```sh
 python3 demo.py
 python3 -m unittest discover -s tests -v
 ```
 
-## Install and use
+The demo catches a program that returns success but reads the wrong file, verifies the fix and retrieves the method in a new process. It deletes the temporary project and data afterwards.
 
-Extract the versioned ZIP from [Releases](https://github.com/ESRHENG/my-active-learning/releases/latest). Copy the enclosed `my-active-learning` folder to `$CODEX_HOME/skills/` or `~/.codex/skills/`. You can also copy [the skill directory](../skills/my-active-learning) from a clone. Start a new conversation and try this prompt.
+## Reuse a method
 
-> Use $my-active-learning to investigate this recurring file lookup bug. Look up earlier fixes, reproduce the failure, and run the same regression check after fixing it. Save the method in this project if the check passes.
+Run `python3 /path/to/my-active-learning/scripts/learn.py doctor` from your project to inspect local capabilities. Use `find` to search for an issue. Use `card METHOD` to print one active method as Markdown. Review it before sharing. Treat imported cards as prior observations until the receiving agent verifies them.
 
-## Evidence and privacy
+The CLI requires Python 3.9+ with SQLite. A passing check is tied to a project, command and working directory, expires after 24 hours and can be recorded once. Review commands before execution. An exit code does not prove test coverage.
 
-- Each check is tied to a project, a working directory and a command fingerprint. A successful run expires after 24 hours and can be recorded once. A later unsuccessful attempt invalidates the previous pass.
-- Tests must exercise the actual failure. A zero exit status is only as useful as the assertions behind it. Review commands before execution. The test process runs with the caller's environment and permissions.
-- SQLite data lives under `${CODEX_HOME:-$HOME/.codex}/skill-data/my-active-learning/v1/`. The nearest Git root determines the scope. Outside Git, the working directory is used. Use `--project` for an explicit scope, or `--shared` for deliberately generalized methods.
-- The helper stores summaries and fingerprints locally. It does not store raw commands or terminal output. Storage is unencrypted and redaction checks are incomplete. Keep private data out of notes.
-- Use `find`, `history`, `retire` and `forget` to maintain the collection. The [command reference](../skills/my-active-learning/references/commands.md) includes the JSON schema and examples.
+Codex keeps the v1.0 data path. Other layouts default to `~/.local/share/my-active-learning/<layout>/v1/`. Set `MY_ACTIVE_LEARNING_HOME` to an absolute, private directory if you deliberately want two clients to share the same project database. SQLite data is unencrypted. Keep secrets and personal data out of summaries. Chat retention depends on your client.
 
-By [@esrhengwu](https://github.com/ESRHENG). Distributed under the [MIT License](../LICENSE).
+By [@esrhengwu](https://github.com/ESRHENG) · [MIT License](../LICENSE)

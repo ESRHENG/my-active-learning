@@ -1,4 +1,4 @@
 interface:
   display_name: "My Active Learning · 主动学习"
-  short_description: "复现技术故障，查证解决办法，将通过回归测试的修法按项目保存在本地"
-  default_prompt: "用 $my-active-learning 排查当前故障，先查项目经验，用同一条测试复现和验证，成功后记录可复用的修法。"
+  short_description: "遇到反复失败时查阅经验和资料，实际验证修法并按项目整理可复用记录"
+  default_prompt: "用 $my-active-learning 排查当前问题，检查已有经验，验证解决方案，并按当前环境的能力保存或给出经验卡。"
