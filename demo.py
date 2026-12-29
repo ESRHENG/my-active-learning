@@ -41,9 +41,10 @@ def main():
                 raise RuntimeError(p.stderr or p.stdout)
             return json.loads(p.stdout) if p.stdout else None
 
-        check = ("check", "demo-one", "--", sys.executable, "test.py")
+        check = ("check", "--method", "bundled-file", "demo-one", "--", sys.executable, "test.py")
         run(*check, expect=1)
         print("1  FAIL   从父目录启动时读到了同名的错误文件")
+        run("reflect", "demo-one", data={"tried":"从启动目录读取", "why":"同名文件内容不同", "next":"按脚本所在位置读取"})
         program.write_text("from pathlib import Path\nprint(Path(__file__).with_name('color.txt').read_text())\n",
                            encoding="utf-8")
         run(*check)
@@ -56,7 +57,17 @@ def main():
         if len(found) != 1 or found[0]["reproduced"] != 1:
             raise RuntimeError("Expected one reproduced fix")
         print("3  FOUND  " + found[0]["fix"])
-    print("4  CLEAN  演示项目和临时记录均已清理")
+        if not run("lessons", "同名文件"):
+            raise RuntimeError("Missing failure review")
+        packet = run("export", "bundled-file")
+        run("--shared", "import", data=packet)
+        if run("--shared", "find") or len(run("--shared", "pending")) != 1:
+            raise RuntimeError("Imported evidence must remain pending")
+        stats = run("report", "--json")
+        if stats["failed_checks"] != 1 or stats["successful_tasks"] != 1:
+            raise RuntimeError("Unexpected report counts")
+        print("4  REVIEW 失败有记录，导入后需重新验证，报告只计 1 次成功")
+    print("5  CLEAN  演示项目和临时记录均已清理")
 
 
 if __name__ == "__main__":

@@ -93,11 +93,11 @@ class Portability(unittest.TestCase):
         self.assertEqual(json.loads(self.call(b, "find", env=env))[0]["name"], "blank")
         self.call(a, "find", env=dict(self.env, MY_ACTIVE_LEARNING_HOME="relative"), rc=2)
 
-    def test_codex_legacy_layout(self):
+    def test_codex_isolated_v2_layout(self):
         self.env["CODEX_HOME"] = str(self.home / "legacy")
         cli = self.install("codex")
         self.save(cli)
-        self.assertEqual(len(list((self.home / "legacy/skill-data/my-active-learning/v1").glob("*.db"))), 1)
+        self.assertEqual(len(list((self.home / "legacy/skill-data/my-active-learning/v2").glob("*.db"))), 1)
         other = self.install("openclaw")
         self.assertEqual(json.loads(self.call(other, "find")), [])
 

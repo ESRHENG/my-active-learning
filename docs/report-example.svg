@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" rx="28" fill="#101f2c"/>
+<g font-family="Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
+<text x="68" y="71" font-size="22" fill="#8bf1be" font-weight="700">MY ACTIVE LEARNING     /     2.0</text>
+<text x="938" y="71" font-size="21" fill="#b1c3cf" font-weight="500">近 30 天</text>
+<text x="64" y="164" font-size="52" fill="#f6f5ed" font-weight="700">项目学习报告</text>
+<text x="63" y="338" font-size="132" fill="#8bf1be" font-weight="700">38</text>
+<text x="70" y="397" font-size="27" fill="#f6f5ed" font-weight="500">已验证任务</text>
+<text x="70" y="448" font-size="20" fill="#adc1cf" font-weight="500">其中 21 次先失败后通过</text>
+<rect x="505.00" y="219" width="179.47" height="32" fill="#8bf1be"/>
+<circle cx="517" cy="300" r="9" fill="#8bf1be"/>
+<text x="547" y="309" font-size="25" fill="#f6f5ed" font-weight="500">新增方法</text>
+<text x="979" y="309" font-size="27" fill="#8bf1be" font-weight="700">11</text>
+<rect x="684.47" y="219" width="375.26" height="32" fill="#8dbdf6"/>
+<circle cx="517" cy="364" r="9" fill="#8dbdf6"/>
+<text x="547" y="373" font-size="25" fill="#f6f5ed" font-weight="500">成功复用</text>
+<text x="979" y="373" font-size="27" fill="#8dbdf6" font-weight="700">23</text>
+<rect x="1059.74" y="219" width="65.26" height="32" fill="#fcbd77"/>
+<circle cx="517" cy="428" r="9" fill="#fcbd77"/>
+<text x="547" y="437" font-size="25" fill="#f6f5ed" font-weight="500">实质修订</text>
+<text x="979" y="437" font-size="27" fill="#fcbd77" font-weight="700">4</text>
+<path d="M68 502H1125" stroke="#355164" stroke-width="2"/>
+<text x="68" y="563" font-size="24" fill="#f6f5ed" font-weight="500">复盘 16 条     /     待验证导入 3 条     /     需复验 2 条</text>
+<text x="961" y="562" font-size="20" fill="#9ab4c6" font-weight="500">@esrhengwu</text>
+</g>
+</svg>

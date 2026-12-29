@@ -1,4 +1,4 @@
 interface:
-  display_name: "My Active Learning · 主动学习"
-  short_description: "遇到反复失败时查阅经验和资料，实际验证修法并按项目整理可复用记录"
-  default_prompt: "用 $my-active-learning 排查当前问题，检查已有经验，验证解决方案，并按当前环境的能力保存或给出经验卡。"
+  display_name: "My Active Learning 2.0 · 主动学习"
+  short_description: "查找有效修法和失败教训，验证后复用，跨 Agent 迁移并生成项目学习报告"
+  default_prompt: "用 $my-active-learning 先查这个项目的修法和失败教训，验证解决方案后复盘，并告诉我还有什么没验证。"
